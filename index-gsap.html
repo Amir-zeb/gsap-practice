@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Gsap Boiler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 1.5rem;
+            padding: 1em;
+            margin: 0;
+            color: #fff;
+        }
+
+        section {
+            height: 100vh;
+        }
+
+        section:nth-child(odd) {
+            background-color: rgb(3, 48, 48);
+        }
+
+        section:nth-child(even) {
+            background-color: rgb(0, 46, 99);
+        }
+
+        footer {
+            background-color: rgb(165, 162, 0);
+        }
+
+        .slide-container {
+            display: flex;
+            flex-direction: row;
+            /* width: 600vw; */
+            overflow-x: scroll;
+            height: 100vh;
+        }
+
+        .slides {
+            height: 100%;
+            flex: 0 0 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slides:nth-child(even) {
+            background-color: chocolate;
+        }
+
+        .slides:nth-child(odd) {
+            background-color: rgb(96, 210, 30);
+        }
+
+        header {
+            background-color: rgb(155, 4, 4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .nav {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            column-gap: 5px;
+            padding-right: 20px;
+        }
+
+        .nav li {
+            font-size: 18px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .nav li:hover,
+        .nav li.active {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>header</h1>
+        <ul class="nav">
+            <li>Section 1</li>
+            <li>Section 2</li>
+            <li>Section 3</li>
+            <li>Section 4</li>
+        </ul>
+    </header>
+    <div class="page-container" id="smooth-wrapper">
+        <div id="smooth-content">
+            <main>
+                <section id="sec1">
+                    <h1>section 1</h1>
+                </section>
+                <section id="sec2">
+                    <h1>section 2</h1>
+                </section>
+                <section style="height: unset;" id="sec3">
+                    <div class="slide-container">
+                        <div class="slides">
+                            <h1>slide 1</h1>
+                        </div>
+                        <div class="slides">
+                            <h1>slide 2</h1>
+                        </div>
+                        <div class="slides">
+                            <h1>slide 3</h1>
+                        </div>
+                        <div class="slides">
+                            <h1>slide 4</h1>
+                        </div>
+                        <div class="slides">
+                            <h1>slide 5</h1>
+                        </div>
+                        <div class="slides">
+                            <h1>slide 6</h1>
+                        </div>
+                    </div>
+                </section>
+                <section id="sec4">
+                    <h1>section 4</h1>
+                </section>
+            </main>
+            <footer>
+                <h1>footer</h1>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <!-- ScrollSmoother requires ScrollTrigger -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.registerPlugin(ScrollTrigger, ScrollSmoother, ScrollToPlugin);
+
+            ScrollSmoother.create({
+                wrapper: "#smooth-wrapper",
+                content: "#smooth-content",
+                smooth: 1.5,
+                effects: true,
+            });
+
+            const navItems = document.querySelectorAll(".nav li");
+            const sections = document.querySelectorAll("section");
+
+            // Smooth Scroll on nav click
+            navItems.forEach((navItem, index) => {
+                navItem.addEventListener("click", () => {
+                    gsap.to(window, {
+                        duration: 1,
+                        scrollTo: { y: `#sec${index + 1}`, offsetY: 0 },
+                        ease: "power2.inOut"
+                    });
+                });
+            });
+
+            // Set active nav item on section scroll
+            sections.forEach((section, index) => {
+                ScrollTrigger.create({
+                    trigger: section,
+                    start: "top center",
+                    end: "bottom center",
+                    onEnter: () => setActiveNav(index),
+                    onEnterBack: () => setActiveNav(index)
+                });
+            });
+
+            function setActiveNav(activeIndex) {
+                navItems.forEach((item, i) => {
+                    item.classList.toggle("active", i === activeIndex);
+                });
+            }
+        });
+
+        // 👇 Horizontal Scroll Section
+        const slideContainer = document.querySelector(".slide-container");
+        const slides = document.querySelectorAll(".slides");
+
+        const totalSlidesWidth = (slides.length - 1) * window.innerWidth;
+
+        gsap.to(slideContainer, {
+            x: () => `-${totalSlidesWidth}px`,
+            ease: "none",
+            scrollTrigger: {
+                trigger: "#sec3",
+                start: "top top",
+                end: () => `+=${totalSlidesWidth}`,
+                scrub: 1,
+                pin: true,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+            }
+        });
+    </script>
+</body>
+
+</html>
